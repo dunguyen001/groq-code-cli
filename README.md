@@ -1,32 +1,3 @@
-<h2 align="center">
- <br>
- <img src="docs/thumbnail.png" alt="Groq Code CLI" width="400">
- <br>
- <br>
- Groq Code CLI: A highly customizable, lightweight, and open-source coding CLI powered by Groq for instant iteration.
- <br>
-</h2>
-
-<p align="center">
- <a href="https://github.com/build-with-groq/groq-code-cli/stargazers"><img src="https://img.shields.io/github/stars/build-with-groq/groq-code-cli"></a>
- <a href="https://github.com/build-with-groq/groq-code-cli/blob/main/LICENSE">
- <img src="https://img.shields.io/badge/License-MIT-green.svg">
- </a>
-</p>
-
-<p align="center">
- <a href="#Overview">Overview</a> •
- <a href="#Installation">Installation</a> •
- <a href="#Usage">Usage</a> •
- <a href="#Development">Development</a>
-</p>
-
-<br>
-
-https://github.com/user-attachments/assets/5902fd07-1882-4ee7-825b-50d627f8c96a
-
-<br>
-
 # Overview
 
 Coding CLIs are everywhere. The Groq Code CLI is different. It is a blueprint, a building block, for developers looking to leverage, customize, and extend a CLI to be entirely their own. Leading open-source CLIs are all fantastic, inspiring for the open-source community, and hugely rich in features. However, that's just it: they are *gigantic*. Feature-rich: yes, but local development with such a large and interwoven codebase is unfriendly and overwhelming. **This is a project for developers looking to dive in.**
