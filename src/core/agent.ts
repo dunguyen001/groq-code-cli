@@ -1,4 +1,5 @@
 import Groq from 'groq-sdk';
+import OpenAI from 'openai';
 import { executeTool } from '../tools/tools.js';
 import { validateReadBeforeEdit, getReadBeforeEditError } from '../tools/validators.js';
 import { ALL_TOOL_SCHEMAS, DANGEROUS_TOOLS, APPROVAL_REQUIRED_TOOLS } from '../tools/tool-schemas.js';
@@ -14,7 +15,7 @@ interface Message {
 }
 
 export class Agent {
-  private client: Groq | null = null;
+  private client: OpenAI | null = null;
   private messages: Message[] = [];
   private apiKey: string | null = null;
   private baseUrl: string | null = null;
@@ -41,7 +42,7 @@ export class Agent {
     this.baseUrl = baseUrl;
     // Nếu Groq SDK hỗ trợ truyền baseUrl, khởi tạo lại client với baseUrl mới
     if (this.apiKey) {
-      this.client = new Groq({ apiKey: this.apiKey, baseURL: baseUrl });
+      this.client = new OpenAI({ apiKey: this.apiKey, baseURL: baseUrl });
     }
   }
 
@@ -55,7 +56,7 @@ export class Agent {
     this.baseUrl = null;
     // Nếu cần, khởi tạo lại client mà không có baseUrl
     if (this.apiKey) {
-      this.client = new Groq({ apiKey: this.apiKey });
+      this.client = new OpenAI({ apiKey: this.apiKey });
     }
   }
 
@@ -180,9 +181,9 @@ When asked about your identity, you should identify yourself as a coding assista
     debugLog('API key provided:', apiKey ? `${apiKey.substring(0, 8)}...` : 'empty');
     this.apiKey = apiKey;
     if (this.baseUrl) {
-      this.client = new Groq({ apiKey, baseURL: this.baseUrl });
+      this.client = new OpenAI({ apiKey, baseURL: this.baseUrl });
     } else {
-      this.client = new Groq({ apiKey });
+      this.client = new OpenAI({ apiKey });
     }
     debugLog('Groq client initialized with provided API key');
   }
@@ -396,7 +397,7 @@ When asked about your identity, you should identify yourself as a coding assista
                 // Add a note to the conversation that the user rejected the tool
                 this.messages.push({
                   role: 'system',
-                  content: `The user rejected the ${toolCall.function.name} tool execution. The response has been terminated. Please wait for the user's next instruction.`
+                  content: `The user rejected the ${(toolCall as any).function.name} tool execution. The response has been terminated. Please wait for the user's next instruction.`
                 });
                 return;
               }
@@ -639,7 +640,7 @@ function generateCurlCommand(apiKey: string, requestBody: any, requestCount: num
   const jsonFileName = `debug-request-${requestCount}.json`;
   const jsonFilePath = path.join(process.cwd(), jsonFileName);
   fs.writeFileSync(jsonFilePath, JSON.stringify(requestBody, null, 2));
-
+  
   const url = (baseUrl || 'https://api.groq.com/openai/v1') + '/chat/completions';
   const curlCmd = `curl -X POST "${url}" \
   -H "Authorization: Bearer ${maskedApiKey}" \
