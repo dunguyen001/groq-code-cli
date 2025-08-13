@@ -2,17 +2,24 @@ import React, { useState, useEffect } from 'react';
 import { Box, Text, useInput } from 'ink';
 
 interface LoginProps {
-  onSubmit: (apiKey: string) => void;
+  onSubmit: (apiKey: string, baseUrl: string) => void;
   onCancel: () => void;
 }
 
 export default function Login({ onSubmit, onCancel }: LoginProps) {
   const [apiKey, setApiKey] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
+  const [focus, setFocus] = useState<'apiKey' | 'baseUrl'>('apiKey');
 
   useInput((input, key) => {
+    if (key.tab) {
+      setFocus(focus === 'apiKey' ? 'baseUrl' : 'apiKey');
+      return;
+    }
+
     if (key.return) {
-      if (apiKey.trim()) {
-        onSubmit(apiKey.trim());
+      if (apiKey.trim() && baseUrl.trim()) {
+        onSubmit(apiKey.trim(), baseUrl.trim());
       }
       return;
     }
@@ -23,7 +30,11 @@ export default function Login({ onSubmit, onCancel }: LoginProps) {
     }
 
     if (key.backspace || key.delete) {
-      setApiKey(prev => prev.slice(0, -1));
+      if (focus === 'apiKey') {
+        setApiKey(prev => prev.slice(0, -1));
+      } else {
+        setBaseUrl(prev => prev.slice(0, -1));
+      }
       return;
     }
 
@@ -34,7 +45,11 @@ export default function Login({ onSubmit, onCancel }: LoginProps) {
 
     // Regular character input
     if (input && !key.meta && !key.ctrl) {
-      setApiKey(prev => prev + input);
+      if (focus === 'apiKey') {
+        setApiKey(prev => prev + input);
+      } else {
+        setBaseUrl(prev => prev + input);
+      }
     }
   });
 
@@ -49,14 +64,25 @@ export default function Login({ onSubmit, onCancel }: LoginProps) {
           Enter your Groq API key to continue. You can get one from <Text underline>https://console.groq.com/keys</Text>
         </Text>
       </Box>
-
       <Box>
         <Text color="cyan">API Key: </Text>
         <Text>
           {'*'.repeat(Math.min(apiKey.length, 20))}
           {apiKey.length > 20 && '...'}
         </Text>
-        <Text backgroundColor="cyan" color="cyan">▌</Text>
+        <Text backgroundColor={focus === 'apiKey' ? 'cyan' : undefined} color={focus === 'apiKey' ? 'cyan' : undefined}>▌</Text>
+      </Box>
+
+      <Box>
+        <Text color="cyan">Base URL: </Text>
+        <Text>
+          {baseUrl}
+        </Text>
+        <Text backgroundColor={focus === 'baseUrl' ? 'cyan' : undefined} color={focus === 'baseUrl' ? 'cyan' : undefined}>▌</Text>
+      </Box>
+
+      <Box marginTop={1}>
+        <Text color="gray">(Nhấn TAB để chuyển giữa API Key và Base URL, Enter để xác nhận, Esc để hủy)</Text>
       </Box>
     </Box>
   );

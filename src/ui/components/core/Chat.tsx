@@ -123,10 +123,15 @@ export default function Chat({ agent }: ChatProps) {
     approveToolExecution(approved, autoApproveSession);
   };
 
-  const handleLogin = (apiKey: string) => {
+  const handleLogin = (apiKey: string, baseUrl?: string) => {
     setShowLogin(false);
     // Save the API key persistently
     agent.saveApiKey(apiKey);
+
+    if (baseUrl) {
+      agent.saveBaseUrl(baseUrl);
+    }
+    
     addMessage({
       role: 'system',
       content: 'API key saved successfully. You can now start chatting with the assistant.',

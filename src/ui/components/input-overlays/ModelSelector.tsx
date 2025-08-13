@@ -14,7 +14,7 @@ const AVAILABLE_MODELS = [
   { id: 'qwen/qwen3-32b', name: 'Qwen 3 32B', description: '' },
   { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', name: 'Llama 4 Maverick', description: '' },
   { id: 'meta-llama/llama-4-scout-17b-16e-instruct', name: 'Llama 4 Scout', description: '' },
-
+  { id: 'qwen3-4b-instruct-2507', name: 'Qwen 3 4B Instruct', description: '' }
 ];
 
 export default function ModelSelector({ onSubmit, onCancel, currentModel }: ModelSelectorProps) {

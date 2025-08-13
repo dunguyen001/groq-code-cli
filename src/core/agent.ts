@@ -17,6 +17,7 @@ export class Agent {
   private client: Groq | null = null;
   private messages: Message[] = [];
   private apiKey: string | null = null;
+  private baseUrl: string | null = null;
   private model: string;
   private temperature: number;
   private sessionAutoApprove: boolean = false;
@@ -32,6 +33,31 @@ export class Agent {
   private requestCount: number = 0;
   private currentAbortController: AbortController | null = null;
   private isInterrupted: boolean = false;
+  public getBaseUrl(): string | null {
+    return this.baseUrl;
+  }
+
+  public setBaseUrl(baseUrl: string): void {
+    this.baseUrl = baseUrl;
+    // Nếu Groq SDK hỗ trợ truyền baseUrl, khởi tạo lại client với baseUrl mới
+    if (this.apiKey) {
+      this.client = new Groq({ apiKey: this.apiKey, baseURL: baseUrl });
+    }
+  }
+
+  public saveBaseUrl(baseUrl: string): void {
+    this.configManager.setBaseUrl(baseUrl);
+    this.setBaseUrl(baseUrl);
+  }
+
+  public clearBaseUrl(): void {
+    this.configManager.clearBaseUrl();
+    this.baseUrl = null;
+    // Nếu cần, khởi tạo lại client mà không có baseUrl
+    if (this.apiKey) {
+      this.client = new Groq({ apiKey: this.apiKey });
+    }
+  }
 
   private constructor(
     model: string,
@@ -153,7 +179,11 @@ When asked about your identity, you should identify yourself as a coding assista
     debugLog('Setting API key in agent...');
     debugLog('API key provided:', apiKey ? `${apiKey.substring(0, 8)}...` : 'empty');
     this.apiKey = apiKey;
-    this.client = new Groq({ apiKey });
+    if (this.baseUrl) {
+      this.client = new Groq({ apiKey, baseURL: this.baseUrl });
+    } else {
+      this.client = new Groq({ apiKey });
+    }
     debugLog('Groq client initialized with provided API key');
   }
 
@@ -220,9 +250,11 @@ When asked about your identity, you should identify yourself as a coding assista
       debugLog('Initializing Groq client...');
       // Try environment variable first
       const envApiKey = process.env.GROQ_API_KEY;
+      const envBaseUrl = process.env.BASE_URL;
       if (envApiKey) {
         debugLog('Using API key from environment variable');
         this.setApiKey(envApiKey);
+        this.setBaseUrl(envBaseUrl || 'https://api.groq.com/openap/v1');
       } else {
         // Try config file
         debugLog('Environment variable GROQ_API_KEY not found, checking config file');
@@ -230,6 +262,7 @@ When asked about your identity, you should identify yourself as a coding assista
         if (configApiKey) {
           debugLog('Using API key from config file');
           this.setApiKey(configApiKey);
+          this.setBaseUrl(this.configManager.getBaseUrl() || 'https://api.groq.com/openai/v1');
         } else {
           debugLog('No API key found anywhere');
           throw new Error('No API key available. Please use /login to set your Groq API key.');
@@ -274,9 +307,10 @@ When asked about your identity, you should identify yourself as a coding assista
             stream: false as const
           };
           
+          console.log(this.apiKey, this.baseUrl)
           // Log equivalent curl command
           this.requestCount++;
-          const curlCommand = generateCurlCommand(this.apiKey!, requestBody, this.requestCount);
+          const curlCommand = generateCurlCommand(this.apiKey!, requestBody, this.requestCount, this.baseUrl || undefined);
           if (curlCommand) {
             debugLog('Equivalent curl command:', curlCommand);
           }
@@ -596,20 +630,21 @@ function debugLog(message: string, data?: any) {
   fs.appendFileSync(DEBUG_LOG_FILE, logEntry);
 }
 
-function generateCurlCommand(apiKey: string, requestBody: any, requestCount: number): string {
+function generateCurlCommand(apiKey: string, requestBody: any, requestCount: number, baseUrl?: string): string {
   if (!debugEnabled) return '';
-  
+
   const maskedApiKey = `${apiKey.substring(0, 8)}...${apiKey.substring(apiKey.length - 8)}`;
-  
+
   // Write request body to JSON file
   const jsonFileName = `debug-request-${requestCount}.json`;
   const jsonFilePath = path.join(process.cwd(), jsonFileName);
   fs.writeFileSync(jsonFilePath, JSON.stringify(requestBody, null, 2));
-  
-  const curlCmd = `curl -X POST "https://api.groq.com/openai/v1/chat/completions" \\
-  -H "Authorization: Bearer ${maskedApiKey}" \\
-  -H "Content-Type: application/json" \\
+
+  const url = (baseUrl || 'https://api.groq.com/openai/v1') + '/chat/completions';
+  const curlCmd = `curl -X POST "${url}" \
+  -H "Authorization: Bearer ${maskedApiKey}" \
+  -H "Content-Type: application/json" \
   -d @${jsonFileName}`;
-  
+
   return curlCmd;
 }

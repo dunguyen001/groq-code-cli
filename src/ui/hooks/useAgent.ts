@@ -294,6 +294,12 @@ export function useAgent(
     agent.setApiKey(apiKey);
   }, [agent]);
 
+  const setBaseUrl = useCallback((baseUrl: string) => {
+    if (typeof agent.setBaseUrl === 'function') {
+      agent.setBaseUrl(baseUrl);
+    }
+  }, [agent]);
+
   const toggleAutoApprove = useCallback(() => {
     const newAutoApproveState = !sessionAutoApprove;
     setSessionAutoApprove(newAutoApproveState);
@@ -337,6 +343,7 @@ export function useAgent(
     respondToMaxIterations,
     addMessage,
     setApiKey,
+    setBaseUrl,
     clearHistory,
     toggleAutoApprove,
     toggleReasoning,
