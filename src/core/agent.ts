@@ -308,7 +308,7 @@ When asked about your identity, you should identify yourself as a coding assista
             stream: false as const
           };
           
-          console.log(this.apiKey, this.baseUrl)
+          // console.log(this.apiKey, this.baseUrl)
           // Log equivalent curl command
           this.requestCount++;
           const curlCommand = generateCurlCommand(this.apiKey!, requestBody, this.requestCount, this.baseUrl || undefined);
